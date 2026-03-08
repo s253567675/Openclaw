@@ -24,6 +24,7 @@ type SnapshotTargetOpts = {
   cdpUrl: string;
   targetId?: string;
   signal?: AbortSignal;
+  disconnectReason?: string;
 };
 
 async function runAbortableSnapshotWork<T>(
@@ -40,7 +41,7 @@ async function runAbortableSnapshotWork<T>(
     void forceDisconnectPlaywrightForTarget({
       cdpUrl: opts.cdpUrl,
       targetId: opts.targetId,
-      reason: "abort browser snapshot",
+      reason: opts.disconnectReason ?? "abort browser snapshot",
     }).catch(() => {});
   };
 
@@ -306,22 +307,40 @@ export async function resizeViewportViaPlaywright(opts: {
   targetId?: string;
   width: number;
   height: number;
+  signal?: AbortSignal;
 }): Promise<void> {
-  const page = await getPageForTargetId(opts);
-  ensurePageState(page);
-  await page.setViewportSize({
-    width: Math.max(1, Math.floor(opts.width)),
-    height: Math.max(1, Math.floor(opts.height)),
-  });
+  await runAbortableSnapshotWork(
+    {
+      ...opts,
+      disconnectReason: "abort browser action",
+    },
+    async () => {
+      const page = await getPageForTargetId(opts);
+      ensurePageState(page);
+      await page.setViewportSize({
+        width: Math.max(1, Math.floor(opts.width)),
+        height: Math.max(1, Math.floor(opts.height)),
+      });
+    },
+  );
 }
 
 export async function closePageViaPlaywright(opts: {
   cdpUrl: string;
   targetId?: string;
+  signal?: AbortSignal;
 }): Promise<void> {
-  const page = await getPageForTargetId(opts);
-  ensurePageState(page);
-  await page.close();
+  await runAbortableSnapshotWork(
+    {
+      ...opts,
+      disconnectReason: "abort browser action",
+    },
+    async () => {
+      const page = await getPageForTargetId(opts);
+      ensurePageState(page);
+      await page.close();
+    },
+  );
 }
 
 export async function pdfViaPlaywright(opts: {
