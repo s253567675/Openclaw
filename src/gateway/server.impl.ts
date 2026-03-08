@@ -462,6 +462,7 @@ export async function startGatewayServer(
     writeConfig: writeConfigFile,
     log,
     bindOverride: isGatewayNonLoopbackBindMode(opts.bind) ? opts.bind : undefined,
+    defaultPort: port,
   });
 
   initSubagentRegistry();
