@@ -665,6 +665,7 @@ function inferPerplexityBaseUrlFromApiKey(apiKey?: string): PerplexityBaseUrlHin
   return undefined;
 }
 
+// pragma: allowlist secret
 function resolvePerplexityBaseUrl(
   perplexity?: PerplexityConfig,
   apiKeySource: PerplexityApiKeySource = "none",
@@ -677,9 +678,11 @@ function resolvePerplexityBaseUrl(
   if (fromConfig) {
     return fromConfig;
   }
+  // pragma: allowlist secret
   if (apiKeySource === "perplexity_env") {
     return PERPLEXITY_DIRECT_BASE_URL;
   }
+  // pragma: allowlist secret
   if (apiKeySource === "openrouter_env") {
     return DEFAULT_PERPLEXITY_BASE_URL;
   }
@@ -825,6 +828,7 @@ function resolveGeminiApiKey(gemini?: GeminiConfig): string | undefined {
   if (fromConfig) {
     return fromConfig;
   }
+  // pragma: allowlist secret
   const fromEnv = normalizeApiKey(process.env.GEMINI_API_KEY);
   return fromEnv || undefined;
 }
@@ -832,6 +836,7 @@ function resolveGeminiApiKey(gemini?: GeminiConfig): string | undefined {
 function resolveGeminiModel(gemini?: GeminiConfig): string {
   const fromConfig =
     gemini && "model" in gemini && typeof gemini.model === "string" ? gemini.model.trim() : "";
+  // pragma: allowlist secret
   return fromConfig || DEFAULT_GEMINI_MODEL;
 }
 
